@@ -440,6 +440,20 @@ selectors:
     - ado/base/t/teffects_ra.sthlp
     - ado/base/t/teffects_ipw.sthlp
     - ado/base/t/teffects_ipwra.sthlp
+  core/variable-provenance:
+    exact_stems:
+    - char
+    - notes
+    - label
+    - mf_st_vlexists
+    - import_excel
+    globs: []
+    files:
+    - ado/base/c/char.sthlp
+    - ado/base/n/notes.sthlp
+    - ado/base/l/label.sthlp
+    - ado/base/m/mf_st_vlexists.sthlp
+    - ado/base/i/import_excel.sthlp
   core/variables-operators:
     exact_stems:
     - generate
@@ -537,6 +551,8 @@ files:
     sha256: 13745629ea9e456c4a5262d8aebbcf70529263b7eb79579d0b08c5f0bbd20914
   ado/base/c/cd.sthlp:
     sha256: 554e28626466b01ac11e0c40c8b0ca5fc640dbc6ee70c7905006d078d9752662
+  ado/base/c/char.sthlp:
+    sha256: 5eef191bf8ec01a35894817b23e8249f91581a51f60c9a20feb4aa1ea2ac4731
   ado/base/c/codebook.sthlp:
     sha256: b0cefc694f5a328695b281e29877e23565828a6371550e66e0fd12a996d856b4
   ado/base/c/collapse.sthlp:
@@ -645,6 +661,8 @@ files:
     sha256: f5289c417d396618b5e63c81ed28f07ddd43cba33e31b4924f35165268e383b3
   ado/base/j/joinby.sthlp:
     sha256: fe66ce4f2100e09f8db7fe8ccdc935ecd3676835be7868897dac3fa02f70853a
+  ado/base/l/label.sthlp:
+    sha256: 7f5b06f30554a91e3d1d94756e9d25a135d2f05aaadcba1675e7faad4ed42c38
   ado/base/l/lasso.sthlp:
     sha256: 17dc3b01fe8a837761fa000e05901a32aa5a7777b242261a4a516781946d7832
   ado/base/l/linktest.sthlp:
@@ -693,6 +711,8 @@ files:
     sha256: b87c1c568ea8c6c99f4e2dee4eb6d3bbbec90765f4f5f924a610bf3f717a89bb
   ado/base/m/mf_st_view.sthlp:
     sha256: 12e462102ed701f1bc110ff2f12f0c0c351511a151f5f0149b8fe83b43151ba7
+  ado/base/m/mf_st_vlexists.sthlp:
+    sha256: af9c0f83c7a1b3d996f2443e196fdd1a792c7e824bde87925500b9c8097de12b
   ado/base/m/mi.sthlp:
     sha256: 18f0e0ecb9789081b2ce20e2a54e43dfd9003dc243ac877cf95fd559ee9192af
   ado/base/m/mi_impute.sthlp:
@@ -711,6 +731,8 @@ files:
     sha256: 572d558e1b2416f9fbe92bf964b5d70754b7b6118b36b54546e8bf0d9b3ee4ff
   ado/base/n/net.sthlp:
     sha256: fc43105ea9f93e9c87d899f22aa52a2ba09e05876da2c0f7205453848c4055b9
+  ado/base/n/notes.sthlp:
+    sha256: 044fa80cb912ff9f7100c8b99a6652bad2c08f0c765eb826d0ef68879d90e660
   ado/base/n/npregress.sthlp:
     sha256: 6ee1c3493278f42dcd3c84f37688b32be9cbb12e34f103bed52e06334a16b01b
   ado/base/o/ologit.sthlp:

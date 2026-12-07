@@ -51,6 +51,7 @@ gotchas:
 - "`collapse` replaces the data in memory, so `preserve` or save a derived copy before destructive aggregation."
 - Timestamp ties, inclusive or exclusive window endpoints, and every unmatched or excluded row need an explicit policy before cohort construction.
 workflows:
+- When inputs come from different releases, use [variable provenance](variable-provenance.md) to compare field definitions before merging or appending.
 - Determine the real key, assert its cardinality on both datasets, `merge`, tabulate `_merge`, and assert the intended disposition.
 - Use `joinby` only when every within-key combination is substantively meaningful and verify the expected Cartesian row count.
 - Use `reshape` on a small copy first, assert the `i()` identifier, and verify that suffixes or `j()` values map to the intended occasions.
@@ -60,6 +61,7 @@ validation_case: >-
   and establish known within-key Cartesian counts after `joinby`.
 validation_mode: stata
 related_refs:
+- variable-provenance
 - variables-operators
 - workflow-best-practices
 install_commands: []

@@ -50,6 +50,7 @@ skills:
         leading-zero or long string identifiers, open [variables and
         operators](references/variables-operators.md) before join code; for
         named multi-model results, open [advanced programming](references/advanced-programming.md).
+      - For a dataset handoff or harmonization across releases, open [variable provenance](references/variable-provenance.md).
       - For terminal or scheduled runs, follow [unattended execution](references/unattended-execution.md) and verify natural exit plus fresh Stata return-code evidence.
       - Preserve raw data and write cleaned or derived outputs separately.
       - Validate merge results, missing-value handling, and stored results before chaining commands.
@@ -86,7 +87,7 @@ skills:
       Tables and reporting: Stored-model tables and document exports.
       Estimation packages: Fixed effects, causal estimators, robust inference, and panel methods.
       Graphics and diagnostics: Coefficient plots, event-study plots, and graph schemes.
-      Data and workflow utilities: Fast data operations, grouping, and package utilities.
+      Data and workflow utilities: Fast data operations, source tags, codebooks, and package utilities.
     validation_modes:
       - stata
     rules:

@@ -1,0 +1,49 @@
+slug: srctag
+skill: packages
+section: Data and workflow utilities
+order: 335
+title: Variable source tags and coverage audits
+trigger: Use `srctag` and `srcfind` to record and search variable sources, audit untagged fields, or check source coverage before a dataset handoff.
+aliases: [srctag, srcfind, source tag audit]
+routing_terms: [source tags in Stata datasets, search a folder of tagged extracts, variables without lineage tags]
+commands: [srctag, srcfind]
+source_topics: [srctag, srcfind]
+syntax_patterns: []
+assumptions:
+- The source, vintage, and original field can be traced to an extract or instrument.
+- The team has identified which fields require a source, vintage, or derivation.
+gotchas:
+- A single recognized tag suffices for `srcfind, untagged` to omit a variable. Inspect each required characteristic on the expected fields.
+- A shared variable can retain the master file's tag after a merge or append. Record the original field and source by wave before combining files.
+- A folder scan can skip unreadable datasets. Reconcile the files successfully read with the expected inventory before reporting coverage.
+workflows:
+- Record the source and vintage on import. Record the original field separately when its name changes. For a derived field, keep its inputs and generating do-file.
+- Use `srcfind` to search in memory or with `dir()` for a folder. For a handoff, check untagged variables and partial tags against the agreed fields.
+validation_case: Reopen a tagged synthetic dataset, retrieve a known source, and distinguish an untagged variable from one with only an agency tag.
+validation_mode: stata
+related_refs: [variable-provenance, datadictionary]
+preflight_commands: [which srctag, which srcfind, ado describe srctag]
+install_commands: [ssc install srctag]
+smoke_test: null
+examples:
+- id: package-source-audit
+  language: stata
+  kind: runnable
+  min_version: 18
+  prerequisites: [The reviewed `srctag` distribution supplies both commands. The open dataset contains `status` from the 2025 annual survey.]
+  code: |-
+    srctag status, source(Annual survey) vintage(2025)
+    srcfind, untagged
+    local vintage : char status[src_vintage]
+    assert "`vintage'" == "2025"
+  test_id: package-source-audit
+  fixture: tests/stata/examples/package-source-audit.yaml
+  expected_rc: 0
+provenance:
+  reviewed: true
+  local_help_topics: [srctag, srcfind]
+  local_help_globs: []
+  local_help_files: []
+  upstream_files: []
+  package_only: true
+  upstream_only: false

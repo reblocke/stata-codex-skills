@@ -1,0 +1,29 @@
+schema_version: 1
+id: core-record-lineage
+setup: |-
+  clear
+  input byte(status new_item)
+  0 7
+  end
+  char status[source] "Follow-up survey"
+  char new_item[source] "Follow-up supplement"
+  save followup.dta
+  clear
+  input byte status
+  1
+  .
+  end
+assertions: |-
+  save analytic.dta
+  use analytic.dta, clear
+  assert "`: char status[source]'" == "Baseline survey"
+  assert "`: char status[src_vintage]'" == "2024"
+  assert "`: char status[source_field]'" == "q12"
+  assert "`: char positive[inputs]'" == "status"
+  assert "`: char positive[derivation]'" == "derive_status.do"
+  assert positive[1] == 1 & missing(positive[2])
+  append using followup.dta, generate(origin)
+  assert _N == 3
+  assert origin[3] == 1 & status[3] == 0
+  assert "`: char status[source]'" == "Baseline survey"
+  assert "`: char new_item[source]'" == "Follow-up supplement"

@@ -1149,3 +1149,48 @@ cases:
   expected_refs: [stata-core/references/advanced-programming.md]
   forbidden_routes: []
   boundary: false
+- id: handoff-annual-extracts
+  action: route
+  prompt: >-
+    I am sending an analytic file built from annual surveys to a new analyst.
+    How do I trace its fields and derived measures to the original extracts?
+  expected_skill: stata-core
+  expected_refs: [stata-core/references/variable-provenance.md]
+  forbidden_routes: []
+  boundary: false
+- id: compare-original-wave-codebooks
+  action: route
+  prompt: >-
+    I use datadictionary and still have the original annual files. Which Excel
+    output shows changes in answer choices, and how can I check it?
+  expected_skill: stata-packages
+  expected_refs: [stata-packages/packages/datadictionary.md]
+  forbidden_routes: []
+  boundary: false
+- id: dictionary-without-record-values
+  action: route
+  prompt: >-
+    Make a field guide in Excel for our collaborator with only reviewed definitions
+    and codes. The survey responses and comments must stay in the source files.
+  expected_skill: stata-core
+  expected_refs: [stata-core/references/variable-provenance.md]
+  forbidden_routes: [stata-packages/packages/datadictionary.md]
+  boundary: true
+- id: simple-codebook-inspection
+  action: route
+  prompt: >-
+    Run the built-in codebook for age and status in the open file and explain the
+    missing counts. I only need the output in Stata.
+  expected_skill: stata-core
+  expected_refs: [stata-core/references/descriptive-statistics.md]
+  forbidden_routes: [stata-core/references/variable-provenance.md, stata-packages/packages/datadictionary.md]
+  boundary: true
+- id: find-partial-source-tags
+  action: route
+  prompt: >-
+    Our extracts use srcfind. Which variables have no tags and which have a
+    source recorded but no survey release?
+  expected_skill: stata-packages
+  expected_refs: [stata-packages/packages/srctag.md]
+  forbidden_routes: []
+  boundary: false

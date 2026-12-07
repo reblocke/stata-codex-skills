@@ -1,0 +1,113 @@
+slug: variable-provenance
+skill: core
+section: Data operations
+order: 135
+title: Variable provenance and codebooks for handoffs
+trigger: Use at dataset handoff or when harmonizing releases to trace source fields and derivations, compare full response-code definitions, or export a metadata-only workbook.
+commands: [char, notes, label variable, label values, st_vlload(), export excel]
+route_cues: [char, notes, st_vlload(), export excel]
+aliases: [variable provenance, data dictionary handoff, field-by-wave crosswalk, metadata-only workbook]
+routing_terms: [trace a derived field to a do-file, cross-wave response code meanings, metadata-only Excel handoff, record original survey fields]
+source_topics: [char, notes, label, mf_st_vlexists, import_excel]
+syntax_patterns: []
+assumptions:
+- The source files are immutable. Each wave or release can be linked to its instrument and extract.
+- The recipient and analyst have agreed which field names, question text, source metadata, and code definitions can be shared.
+gotchas:
+- In a merge or append, a shared variable with conflicting source characteristics can retain the master definition. An appended observation can therefore appear under the wrong source if the handoff relies only on the variable tag.
+- A matching code and label can conceal changes in question wording, units, eligibility, skip logic, or missing-value conventions. Review the original instrument and flag unresolved mappings before pooling.
+- Examples, small category counts, free text, notes, and source paths can disclose record values or operational details. Generate the recipient's workbook from reviewed metadata and inspect every exported sheet.
+workflows:
+- At import, record the extract, release or wave, and original field. Use `label variable` for a readable definition and `notes` for interpretation. Flag unknown sources for review. For a derived field, name its inputs and generating do-file or revision.
+- Before combining files, record each source field by wave, including fields absent or renamed in a release. Retain a row-level origin indicator when appending. Audit shared-variable tags and labels after joins.
+- Start from the ordered original files. Map each field to its original item, retain the original code and full meaning, and compare every defined category, including unused and extended missing codes. Keep each wave's interpretation until a harmonized mapping is justified.
+- For a metadata-only handoff, export approved definitions from a new metadata frame. Include reviewed units, missing codes, and derivations where relevant. For routine inspection in Stata, use `codebook`. For an internal descriptive workbook with observed values, see the `datadictionary` package reference.
+validation_case: Verify recorded sources after reopening and appending. Reopen both workbook sheets, find a changed unused code in a long definition list, and check that a synthetic record value appears in neither sheet.
+validation_mode: stata
+related_refs: [data-management, workflow-best-practices, descriptive-statistics, srctag, datadictionary]
+install_commands: []
+smoke_test: null
+examples:
+- id: core-record-lineage
+  language: stata
+  kind: runnable
+  min_version: 18
+  prerequisites: [A numeric `status` imported from item q12 of the 2024 baseline survey and coded 0 or 1 when observed. The generating script is `derive_status.do`.]
+  code: |-
+    char status[source] "Baseline survey"
+    char status[src_vintage] "2024"
+    char status[source_field] "q12"
+    label variable status "Baseline survey result"
+    assert inlist(status, 0, 1) if !missing(status)
+    generate byte positive = status == 1 if !missing(status)
+    char positive[inputs] "status"
+    char positive[derivation] "derive_status.do"
+    notes positive: A missing survey result leaves the indicator unknown.
+  test_id: core-record-lineage
+  fixture: tests/stata/examples/core-record-lineage.yaml
+  expected_rc: 0
+- id: core-metadata-workbook
+  language: stata
+  kind: runnable
+  min_version: 18
+  prerequisites:
+  - Two original files named `wave1.dta` and `wave2.dta` contain the matched numeric field `status` with value labels and documented `source` and `source_field` characteristics.
+  - The field, release names, original item names, question labels, and code definitions are approved for this handoff. The output path is new.
+  code: |-
+    confirm new file "handoff.xlsx"
+    tempname source fields codes values meanings
+    tempfile first_codes
+    frame create `source'
+    frame create `fields' str8 wave str32 field strL extract strL source_field strL question
+    frame create `codes'
+    forvalues w = 1/2 {
+        frame `source' {
+            use "wave`w'.dta", clear
+            confirm numeric variable status
+            local question : variable label status
+            local extract : char status[source]
+            local item : char status[source_field]
+            local labels : value label status
+            mata: st_vlload("`labels'", `values'=., `meanings'="")
+            frame post `fields' ("wave`w'") ("status") (`"`macval(extract)'"') (`"`macval(item)'"') (`"`macval(question)'"')
+        }
+        frame `codes' {
+            clear
+            getmata code=`values' meaning`w'=`meanings', double
+            isid code, missok
+            if `w' == 1 {
+                save "`first_codes'"
+            }
+        }
+    }
+    frame `fields': export excel using "handoff.xlsx", sheet("Fields") firstrow(variables)
+    frame `codes' {
+        merge 1:1 code using "`first_codes'"
+        generate str9 change = cond(_merge == 1, "added", cond(_merge == 2, "dropped", ///
+            cond(meaning1 == meaning2, "unchanged", "changed")))
+        generate str32 field = "status"
+        keep field code meaning1 meaning2 change
+        order field code meaning1 meaning2 change
+        sort code
+        generate str21 raw_code = strtrim(string(code, "%21.0f"))
+        drop code
+        rename raw_code code
+        order field code
+        export excel using "handoff.xlsx", sheet("Codes") firstrow(variables)
+    }
+  test_id: core-metadata-workbook
+  fixture: tests/stata/examples/core-metadata-workbook.yaml
+  expected_rc: 0
+provenance:
+  local_help_topics: [char, notes, label, mf_st_vlexists, import_excel]
+  local_help_globs: []
+  local_help_files:
+  - ado/base/c/char.sthlp
+  - ado/base/n/notes.sthlp
+  - ado/base/l/label.sthlp
+  - ado/base/m/mf_st_vlexists.sthlp
+  - ado/base/i/import_excel.sthlp
+  upstream_files: []
+  upstream_only: false
+  package_only: false
+  reviewed: true

@@ -14,14 +14,14 @@ Local Stata help, upstream material, manifests, and locks provide reviewable
 evidence and provenance; they cannot add, remove, or alter published routes.
 Generated skill folders must not be edited by hand or committed.
 
-The generated tree contains 104 files: three root `SKILL.md` routers, 16 category
+The generated tree contains 107 files: three root `SKILL.md` routers, 16 category
 routing indexes, three command and alias indexes, three `agents/openai.yaml`
 files, three compact `PROVENANCE.md` indexes, three bundled runners and three
-unattended-execution references, 63 canonical references, six focused
+unattended-execution references, 66 canonical references, six focused
 data-utility recipes, and one historical diagnostics compatibility alias.
 Root routers link to compact category indexes and a full command lookup;
 known references can be opened directly after reading the root contract.
-Canonical content is split across 38 core, 19 package, and 6 plugin references.
+Canonical content is split across 39 core, 21 package, and 6 plugin references.
 
 ## Requirements
 

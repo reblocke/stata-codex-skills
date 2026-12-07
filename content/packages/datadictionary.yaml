@@ -1,0 +1,46 @@
+slug: datadictionary
+skill: packages
+section: Data and workflow utilities
+order: 340
+title: Excel codebooks for original survey waves
+trigger: Use `datadictionary` to create a descriptive Excel codebook or compare labels and response categories across original wave files.
+aliases: [datadictionary, multi-wave Excel codebook]
+routing_terms: [compare original wave files with datadictionary, Excel codebook of survey waves, review category changes in a workbook]
+commands: [datadictionary]
+source_topics: [datadictionary]
+syntax_patterns: []
+assumptions:
+- The original releases are available in known chronological order, and the destination is suitable for examples drawn from the data.
+gotchas:
+- In version 1.0.2, the default workbook can contain observed string values, category frequencies, notes, and characteristics. Both `examples(0)` and `top(0)` produce an error. Build a metadata-only handoff from approved definitions in the core provenance reference.
+- Version 1.0.2 compares the first 2,000 characters of each combined value-label definition. An edit late in a long list can leave the change count at zero. Compare every defined code and its full text from each original file, including unused codes.
+- After append, `wave()` can describe distributions by wave, but historical label definitions may already have been lost. Its change flag is blank.
+workflows:
+- For an internal descriptive codebook, use `excel()` for readers and `saving()` for a dataset of variable summaries. Check the workbook against its intended audience.
+- For harmonization, list the original files in chronological order with `files()`. Read the Changes and ValueLabels sheets, then compare the complete mappings and verify question wording and eligibility in the original instruments before pooling fields.
+validation_case: Read back two reported changes, an unflagged change to an unused category in a long label set, both source tags, and a synthetic string example from the generated outputs.
+validation_mode: stata
+related_refs: [variable-provenance, srctag, descriptive-statistics]
+preflight_commands: [which datadictionary, ado describe datadictionary]
+install_commands: [ssc install datadictionary]
+smoke_test: null
+examples:
+- id: package-wave-dictionary
+  language: stata
+  kind: runnable
+  min_version: 18
+  prerequisites: [Two original releases named `wave1.dta` and `wave2.dta` in chronological order. The approved internal outputs use new filenames.]
+  code: |-
+    datadictionary, files("wave1.dta wave2.dta") wavenames("first second") ///
+        excel(review.xlsx) saving(dictionary.dta)
+  test_id: package-wave-dictionary
+  fixture: tests/stata/examples/package-wave-dictionary.yaml
+  expected_rc: 0
+provenance:
+  reviewed: true
+  local_help_topics: [datadictionary]
+  local_help_globs: []
+  local_help_files: []
+  upstream_files: []
+  package_only: true
+  upstream_only: false

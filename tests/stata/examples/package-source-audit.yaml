@@ -1,0 +1,19 @@
+schema_version: 1
+id: package-source-audit
+setup: |-
+  clear
+  set obs 1
+  generate byte status = 1
+  generate byte region = 2
+  generate byte visits = 3
+  char region[src_agency] "Survey office"
+assertions: |-
+  save tagged.dta
+  use tagged.dta, clear
+  assert "`: char status[source]'" == "Annual survey"
+  assert "`: char status[src_vintage]'" == "2025"
+  srcfind Annual, noreport
+  assert "`r(varlist)'" == "status"
+  srcfind, untagged noreport
+  assert "`r(varlist)'" == "visits"
+  assert missing("`: char region[src_vintage]'")

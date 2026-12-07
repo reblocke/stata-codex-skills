@@ -67,6 +67,7 @@ class GeneratedTreeTests(unittest.TestCase):
             "references/workflow-best-practices.md",
             "references/variables-operators.md",
             "references/advanced-programming.md",
+            "references/variable-provenance.md",
         ):
             with self.subTest(route=route):
                 self.assertIn(f"]({route})", root)

@@ -1,0 +1,11 @@
+schema_version: 1
+slug: datadictionary
+distributions:
+- source: http://fmwww.bc.edu/repec/bocode/d
+  descriptor: datadictionary.pkg
+  distribution_date: '20261116'
+  files:
+    _/_dd_open.ado: a12f3bad822e5a0c561432da30a91e7502848d707596d2ffe9e726b2163b41fa
+    d/datadictionary.ado: 69f9ff74cf9e01cdc3149d5a05600e2816ea6510d1c30c916334cfffbbf63a4c
+    d/datadictionary.sthlp: 1e223a09e8d4bdf4870e906166d55387b25fa6c70812dd17457bc0862a17ed2d
+generated_files: {}
