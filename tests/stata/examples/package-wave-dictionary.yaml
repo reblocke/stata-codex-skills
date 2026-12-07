@@ -1,0 +1,45 @@
+schema_version: 1
+id: package-wave-dictionary
+setup: |-
+  clear
+  set obs 2
+  generate byte item = _n
+  generate str24 memo = "SYNTHETIC_PRIVATE_TEXT"
+  label variable item "Original question"
+  label define answers 1 "No" 2 "Yes"
+  label values item answers
+  generate byte occupation = 1
+  forvalues k = 1/100 {
+      label define occupations `k' "Detailed occupational group number `k'", add
+  }
+  label values occupation occupations
+  char item[source] "First extract"
+  save wave1.dta
+  label variable item "Revised question"
+  label define answers 2 "Ever", modify
+  label define occupations 100 "Changed unused occupation", modify
+  char item[source] "Second extract"
+  save wave2.dta
+assertions: |-
+  assert r(nchanges) == 2 & r(nvars) == 6
+  assert _N == 2 & memo == "SYNTHETIC_PRIVATE_TEXT"
+  use dictionary.dta, clear
+  isid wave name
+  assert _N == 6
+  count if name == "item" & srctag == "First extract" & wave == "first"
+  assert r(N) == 1
+  count if name == "item" & srctag == "Second extract" & wave == "second"
+  assert r(N) == 1
+  import excel using "review.xlsx", sheet("Changes") firstrow clear
+  isid name change
+  assert _N == 2 & name == "item"
+  count if change == "variable label changed" & before == "Original question" & after == "Revised question"
+  assert r(N) == 1
+  count if change == "value label set changed" & strpos(after, "Ever")
+  assert r(N) == 1
+  import excel using "review.xlsx", sheet("ValueLabels") firstrow clear
+  count if wave == "second" & lname == "occupations" & value == 100 & label == "Changed unused occupation"
+  assert r(N) == 1
+  import excel using "review.xlsx", sheet("Variables") firstrow clear
+  count if name == "memo" & strpos(examples, "SYNTHETIC_PRIVATE_TEXT")
+  assert r(N) == 2

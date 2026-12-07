@@ -147,6 +147,9 @@ entries:
   upstream_files:
   - plugins/stata/skills/stata/references/treatment-effects.md
   upstream_only: false
+- slug: variable-provenance
+  upstream_files: []
+  upstream_only: false
 - slug: variables-operators
   upstream_files:
   - plugins/stata/skills/stata/references/variables-operators.md

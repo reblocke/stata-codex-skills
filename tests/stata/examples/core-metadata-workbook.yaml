@@ -1,0 +1,95 @@
+schema_version: 1
+id: core-metadata-workbook
+setup: |-
+  clear
+  set obs 1
+  generate byte status = 1
+  generate str24 comments = "SYNTHETIC_PRIVATE_TEXT"
+  label variable status `"Reported "status""'
+  char status[source_field] "q12"
+  char status[source] "Baseline survey"
+  forvalues k = 1/100 {
+      label define answers `k' "Response category with detailed wording `k'", add
+  }
+  label define answers 101 "Retired code", add
+  label define answers 16777217 "Large code" .a "Skipped", add
+  label values status answers
+  save wave1.dta
+  char status[source_field] "q9"
+  char status[source] "Follow-up survey"
+  label define answers 100 "Changed and unobserved", modify
+  label define answers 101 "" 102 "New code", modify
+  save wave2.dta
+assertions: |-
+  assert _N == 1 & comments == "SYNTHETIC_PRIVATE_TEXT"
+  import excel using "handoff.xlsx", describe
+  assert r(N_worksheet) == 2
+  assert "`r(worksheet_1)'" == "Fields" & "`r(worksheet_2)'" == "Codes"
+  program define read_handoff_sheet
+      args workbook sheet
+      import excel using "`workbook'", sheet("`sheet'") firstrow allstring clear
+      unab columns : _all
+      local approved_Fields wave field extract source_field question
+      local approved_Codes field code meaning1 meaning2 change
+      assert "`columns'" == "`approved_`sheet''"
+  end
+  foreach sheet in Fields Codes {
+      read_handoff_sheet handoff.xlsx `sheet'
+      foreach col of varlist _all {
+          assert strpos(`col', "SYNTHETIC_PRIVATE_TEXT") == 0
+      }
+      if "`sheet'" == "Fields" {
+          isid wave field
+          assert _N == 2
+          sort wave
+          assert wave == "wave" + string(_n) & field == "status"
+          assert source_field[1] == "q12" & source_field[2] == "q9"
+          assert extract[1] == "Baseline survey" & extract[2] == "Follow-up survey"
+          assert question == `"Reported "status""'
+      }
+      else {
+          isid field code
+          count if code == ".a" & meaning2 == "Skipped" & change == "unchanged"
+          assert r(N) == 1
+          count if code == "16777217" & meaning1 == "Large code" & change == "unchanged"
+          assert r(N) == 1
+          destring code, replace
+          sort code
+          assert _N == 104 & field == "status"
+          assert code == _n in 1/102
+          assert change == "unchanged" if code < 100
+          assert change[100] == "changed"
+          assert meaning1[100] == "Response category with detailed wording 100"
+          assert meaning2[100] == "Changed and unobserved"
+          assert change[101] == "dropped" & change[102] == "added"
+      }
+  }
+  copy "handoff.xlsx" "unexpected-id.xlsx"
+  foreach sheet in Fields Codes {
+      putexcel set "unexpected-id.xlsx", sheet("`sheet'") modify
+      putexcel F1 = ("participant_id") F2 = (8675309)
+      putexcel clear
+      capture read_handoff_sheet unexpected-id.xlsx `sheet'
+      local schema_rc = _rc
+      assert `schema_rc' == 9
+  }
+
+  local fixture_dir "`c(pwd)'"
+  forvalues w = 1/2 {
+      mkdir "missing-definition-`w'"
+      cd "missing-definition-`w'"
+      copy "../wave1.dta" "wave1.dta"
+      copy "../wave2.dta" "wave2.dta"
+      use "wave`w'.dta", clear
+      label drop answers
+      save "wave`w'.dta", replace
+      use "wave`w'.dta", clear
+      local attached : value label status
+      assert "`attached'" == "answers"
+      mata: assert(!st_vlexists(st_local("attached")))
+      capture do "../published-example.do"
+      local definition_rc = _rc
+      assert `definition_rc' == 459
+      confirm new file "handoff.xlsx"
+      cd "`fixture_dir'"
+  }

@@ -1,0 +1,21 @@
+schema_version: 1
+id: core-import-string-keys
+setup: |-
+  clear
+  input str18 person_id byte score
+  "000012345678901234" 1
+  "123456789012345678" 2
+  "123456789012345679" 3
+  end
+  save expected.dta
+  export delimited using "input.csv"
+  clear
+assertions: |-
+  save imported.dta
+  use imported.dta, clear
+  confirm string variable person_id
+  isid person_id
+  rename score imported_score
+  merge 1:1 person_id using expected.dta, assert(match) nogen
+  assert _N == 3
+  assert imported_score == score

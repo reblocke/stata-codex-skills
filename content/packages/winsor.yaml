@@ -39,7 +39,7 @@ workflows:
 - Preflight `winsor` and `winsor2` with `which` and `ado describe`, and ask before installation or update.
 - Diagnose extremes and data errors, predeclare thresholds and grouping, create suffixed variables, then count and summarize changed observations.
 - Refit the primary analysis on raw and transformed variables and report whether conclusions depend on the outlier rule.
-validation_case: Create a suffixed 1st/99th-percentile winsorized `price` variable in `auto.dta`, verify the original is unchanged and the new range is no wider, and require an error-free log.
+validation_case: Cap both tails of a synthetic sequence at known percentiles and verify each value, the number changed, and the original series.
 validation_mode: stata
 related_refs:
 - data-management
@@ -52,16 +52,14 @@ install_commands:
 - ssc install winsor
 - ssc install winsor2
 smoke_test: |
-  sysuse auto, clear
-  clonevar price_original = price
-  summarize price, meanonly
-  scalar raw_min = r(min)
-  scalar raw_max = r(max)
-  winsor2 price, cuts(1 99) suffix(_w)
-  assert price == price_original
-  summarize price_w, meanonly
-  assert r(min) >= raw_min
-  assert r(max) <= raw_max
+  clear
+  set obs 101
+  generate int original = _n
+  winsor2 original, cuts(10 90) suffix(_w)
+  assert original == _n
+  assert original_w == min(91, max(11, _n))
+  count if original_w != original
+  assert r(N) == 20
 provenance:
   reviewed: true
   local_help_topics:

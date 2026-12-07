@@ -1,0 +1,7 @@
+schema_version: 1
+id: core-mata-row-centering
+setup: |-
+  mata: X = (1,3 \ 2,8)
+assertions: |-
+  mata: assert(all(centered :== (-1,1 \ -3,3)))
+  mata: assert(all(X :== (1,3 \ 2,8)))

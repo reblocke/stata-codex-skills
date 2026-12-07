@@ -34,6 +34,7 @@ gotchas:
 - "A launcher exit status of zero or a completion marker followed by forced termination does not prove successful unattended execution."
 - A performance refactor can silently change cohort membership, time windows, missingness rules, or the estimand even when code still runs.
 workflows:
+- For a handoff, follow [variable provenance](variable-provenance.md) to document source fields and derivations in the released dataset.
 - Start from a clean session, declare `version` and paths, open a run-specific log, and fail early on missing inputs or schema violations.
 - Separate immutable inputs, intermediate data, reports, and temporary files; rerun end to end and inspect logs and artifacts.
 - For terminal or scheduled jobs, use [unattended execution](unattended-execution.md) to qualify the launcher and retain fresh Stata return-code evidence alongside project assertions.
@@ -42,7 +43,7 @@ validation_case: >-
   Execute the same seeded temporary-data workflow in two independent clean Stata sessions and compare its declared count and mean.
 validation_mode: stata
 clean_repetitions: 2
-related_refs: [programming-basics, basics-getting-started]
+related_refs: [programming-basics, basics-getting-started, variable-provenance]
 install_commands: []
 smoke_test: null
 examples:

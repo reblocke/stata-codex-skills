@@ -1,0 +1,12 @@
+schema_version: 1
+slug: srctag
+distributions:
+- source: http://fmwww.bc.edu/repec/bocode/s
+  descriptor: srctag.pkg
+  distribution_date: '20261127'
+  files:
+    s/srcfind.ado: 39c7d9f88f67a8cf33f47584e1b54dea426660185fab39573991a88fb17ea608
+    s/srcfind.sthlp: 874822221f34f44d5c77de457f9be4393450e9481bf39eb02908edac7ae4c1c1
+    s/srctag.ado: 66cb75dc5d057068379ae3122aaaf462890e33010287cd2904f758208e4b0bec
+    s/srctag.sthlp: 70f12f0fb9f35fe3bd575e1695c211cc900b19bf1fdde4aff4ea6c9229fa4df5
+generated_files: {}

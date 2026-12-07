@@ -19,6 +19,9 @@ entries:
   upstream_files:
   - plugins/stata/skills/stata/packages/data-manipulation.md
   upstream_only: false
+- slug: datadictionary
+  upstream_files: []
+  upstream_only: false
 - slug: did
   upstream_files:
   - plugins/stata/skills/stata/packages/did.md
@@ -62,6 +65,9 @@ entries:
 - slug: reghdfe
   upstream_files:
   - plugins/stata/skills/stata/packages/reghdfe.md
+  upstream_only: false
+- slug: srctag
+  upstream_files: []
   upstream_only: false
 - slug: synth
   upstream_files:

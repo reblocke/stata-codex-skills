@@ -26,11 +26,7 @@ source_topics:
 - import_delimited
 - import_excel
 - export
-syntax_patterns:
-- import delimited using "input.csv", varnames(1) clear
-- import excel using "input.xlsx", sheet("Data") firstrow clear
-- export delimited using "output.csv", replace
-- export excel using "output.xlsx", firstrow(variables) replace
+syntax_patterns: []
 assumptions:
 - The source format, character encoding, delimiter, header convention, and missing-value codes are known or inspectable.
 - The export target can represent the required values and metadata without unacceptable information loss.
@@ -39,29 +35,44 @@ gotchas:
 - "`firstrow` treats the first Excel row as variable names; invalid names are translated, so inspect the resulting names."
 - "`replace` overwrites the destination, and export commands do not preserve all Stata metadata such as value labels."
 workflows:
-- Inspect the source delimiter, header row, encoding, missing-value conventions, and identifier columns before import.
+- Inspect the source delimiter, header row, encoding, missing-value conventions, and identifier columns before import. For digit-string keys, use `stringcols()` with the identifier column numbers from that file.
 - After import, verify row count, storage types, missingness, and key uniqueness before saving a canonical `.dta` copy.
 validation_case: >-
-  Export a small labeled dataset to a temporary CSV, import it into a cleared session, and verify row count
-  and numeric values without writing to the repository.
+  Read digit-string keys from a CSV, reopen the saved dataset, and match every exact identifier and value to an independent reference.
 validation_mode: stata
 related_refs:
 - basics-getting-started
 - data-management
 install_commands: []
-smoke_test: |-
-  clear all
-  input id value
-  1 10
-  2 20
-  3 30
-  end
-  tempfile csv
-  export delimited using `csv', replace
-  clear
-  import delimited using `csv', clear
-  assert _N == 3
-  assert value[3] == 30
+smoke_test: null
+examples:
+- id: core-import-string-keys
+  language: stata
+  kind: runnable
+  min_version: 18
+  prerequisites: [A CSV named `input.csv` with headers and a digit-string identifier in column 1.]
+  code: import delimited using "input.csv", varnames(1) stringcols(1) clear
+  test_id: core-import-string-keys
+  fixture: tests/stata/examples/core-import-string-keys.yaml
+  expected_rc: 0
+- id: core-import-excel-fragment
+  language: stata
+  kind: fragment
+  min_version: 18
+  prerequisites: [An Excel file with a Data sheet and column headers in its first row.]
+  code: import excel using "input.xlsx", sheet("Data") firstrow clear
+- id: core-export-csv-fragment
+  language: stata
+  kind: fragment
+  min_version: 18
+  prerequisites: [An open dataset and a new output path.]
+  code: export delimited using "output.csv"
+- id: core-export-excel-fragment
+  language: stata
+  kind: fragment
+  min_version: 18
+  prerequisites: [An open dataset and a new workbook path.]
+  code: export excel using "output.xlsx", firstrow(variables)
 provenance:
   local_help_topics: [import, import_delimited, import_excel, export]
   local_help_globs: []
@@ -75,5 +86,3 @@ provenance:
   upstream_only: false
   package_only: false
   reviewed: true
-pattern_kinds: [fragment, fragment, fragment, fragment]
-pattern_languages: [stata, stata, stata, stata]
