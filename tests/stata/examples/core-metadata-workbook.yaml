@@ -25,8 +25,16 @@ assertions: |-
   import excel using "handoff.xlsx", describe
   assert r(N_worksheet) == 2
   assert "`r(worksheet_1)'" == "Fields" & "`r(worksheet_2)'" == "Codes"
+  program define read_handoff_sheet
+      args workbook sheet
+      import excel using "`workbook'", sheet("`sheet'") firstrow allstring clear
+      unab columns : _all
+      local approved_Fields wave field extract source_field question
+      local approved_Codes field code meaning1 meaning2 change
+      assert "`columns'" == "`approved_`sheet''"
+  end
   foreach sheet in Fields Codes {
-      import excel using "handoff.xlsx", sheet("`sheet'") firstrow allstring clear
+      read_handoff_sheet handoff.xlsx `sheet'
       foreach col of varlist _all {
           assert strpos(`col', "SYNTHETIC_PRIVATE_TEXT") == 0
       }
@@ -55,4 +63,33 @@ assertions: |-
           assert meaning2[100] == "Changed and unobserved"
           assert change[101] == "dropped" & change[102] == "added"
       }
+  }
+  copy "handoff.xlsx" "unexpected-id.xlsx"
+  foreach sheet in Fields Codes {
+      putexcel set "unexpected-id.xlsx", sheet("`sheet'") modify
+      putexcel F1 = ("participant_id") F2 = (8675309)
+      putexcel clear
+      capture read_handoff_sheet unexpected-id.xlsx `sheet'
+      local schema_rc = _rc
+      assert `schema_rc' == 9
+  }
+
+  local fixture_dir "`c(pwd)'"
+  forvalues w = 1/2 {
+      mkdir "missing-definition-`w'"
+      cd "missing-definition-`w'"
+      copy "../wave1.dta" "wave1.dta"
+      copy "../wave2.dta" "wave2.dta"
+      use "wave`w'.dta", clear
+      label drop answers
+      save "wave`w'.dta", replace
+      use "wave`w'.dta", clear
+      local attached : value label status
+      assert "`attached'" == "answers"
+      mata: assert(!st_vlexists(st_local("attached")))
+      capture do "../published-example.do"
+      local definition_rc = _rc
+      assert `definition_rc' == 459
+      confirm new file "handoff.xlsx"
+      cd "`fixture_dir'"
   }

@@ -20,9 +20,9 @@ gotchas:
 workflows:
 - At import, record the extract, release or wave, and original field. Use `label variable` for a readable definition and `notes` for interpretation. Flag unknown sources for review. For a derived field, name its inputs and generating do-file or revision.
 - Before combining files, record each source field by wave, including fields absent or renamed in a release. Retain a row-level origin indicator when appending. Audit shared-variable tags and labels after joins.
-- Start from the ordered original files. Map each field to its original item, retain the original code and full meaning, and compare every defined category, including unused and extended missing codes. Keep each wave's interpretation until a harmonized mapping is justified.
+- Start from the ordered original files. Map each field to its original item, retain the original code and full meaning, and compare every defined category, including unused and extended missing codes. Check that the value-label definition exists in each wave. If a definition is unavailable, resolve it against the original instrument before classifying code changes. Keep each wave's interpretation until a harmonized mapping is justified.
 - For a metadata-only handoff, export approved definitions from a new metadata frame. Include reviewed units, missing codes, and derivations where relevant. For routine inspection in Stata, use `codebook`. For an internal descriptive workbook with observed values, see the `datadictionary` package reference.
-validation_case: Verify recorded sources after reopening and appending. Reopen both workbook sheets, find a changed unused code in a long definition list, and check that a synthetic record value appears in neither sheet.
+validation_case: Verify recorded sources after reopening and appending. Reopen both workbook sheets, verify the approved columns, detect a changed unused code, and check for leaked record values. Reject an unexpected numeric identifier on either sheet and an unavailable label definition in either wave.
 validation_mode: stata
 related_refs: [data-management, workflow-best-practices, descriptive-statistics, srctag, datadictionary]
 install_commands: []
@@ -68,6 +68,11 @@ examples:
             local extract : char status[source]
             local item : char status[source_field]
             local labels : value label status
+            mata: st_local("has_definition", strofreal(st_vlexists(st_local("labels"))))
+            if !`has_definition' {
+                display as error "Value-label definition unavailable for status in wave`w'.dta."
+                exit 459
+            }
             mata: st_vlload("`labels'", `values'=., `meanings'="")
             frame post `fields' ("wave`w'") ("status") (`"`macval(extract)'"') (`"`macval(item)'"') (`"`macval(question)'"')
         }
