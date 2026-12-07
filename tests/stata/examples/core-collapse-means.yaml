@@ -10,7 +10,17 @@ setup: |-
   end
   isid id
 assertions: |-
-  isid group
-  assert _N == 2
-  assert mean_value == 15 if group == 1
-  assert mean_value == 10 if group == 2
+  program define check_group_means
+    isid group
+    assert _N == 2
+    assert inlist(group, 1, 2)
+    assert mean_value == 15 if group == 1
+    assert mean_value == 10 if group == 2
+  end
+  check_group_means
+  preserve
+  replace group = group + 2
+  capture check_group_means
+  local wrong_result_rc = _rc
+  restore
+  assert `wrong_result_rc' == 9

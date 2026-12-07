@@ -45,9 +45,12 @@ smoke_test: |-
   generate double followup = 1 + runiform()*10
   generate byte event = mod(_n, 4) != 0
   stset followup, failure(event == 1)
-  assert r(N_fail) > 0
+  count if _st == 1 & _d == 1
+  assert r(N) == 60
   stcox exposure
   assert e(N) == 80
+  estat phtest
+  assert inrange(r(p), 0, 1)
 provenance:
   local_help_topics: [stset, stcox, sts]
   local_help_globs: []

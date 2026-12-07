@@ -23,7 +23,7 @@ syntax_patterns:
 - teffects ipwra (outcome outcome_covariates) (treated treatment_covariates), ate
 assumptions:
 - Conditional exchangeability, positivity, consistency, and no interference hold for the chosen treatment contrast.
-- Outcome and treatment variables precede the outcome window, and model covariates are not treatment-induced.
+- Define treatment at the index time, measure baseline confounders before treatment, and assess the outcome during the specified follow-up window.
 gotchas:
 - Extreme inverse-probability weights signal practical positivity problems and can dominate the estimate.
 - Doubly robust estimators still fail when both nuisance models are misspecified and do not address unmeasured confounding.

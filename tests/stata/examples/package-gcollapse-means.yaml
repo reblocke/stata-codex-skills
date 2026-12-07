@@ -9,8 +9,18 @@ setup: |-
   2 12
   end
 assertions: |-
-  isid group
-  assert _N == 2
-  assert mean_y == 15 if group == 1
-  assert mean_y == 10 if group == 2
-  assert n == 2
+  program define check_group_means
+    isid group
+    assert _N == 2
+    assert inlist(group, 1, 2)
+    assert mean_y == 15 if group == 1
+    assert mean_y == 10 if group == 2
+    assert n == 2
+  end
+  check_group_means
+  preserve
+  replace mean_y = -99
+  capture check_group_means
+  local wrong_result_rc = _rc
+  restore
+  assert `wrong_result_rc' == 9

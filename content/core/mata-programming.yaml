@@ -17,11 +17,7 @@ routing_terms:
 - Mata function arguments
 - reusable Mata source file
 source_topics: [m2_declarations, m2_for, m2_return, m2_syntax]
-syntax_patterns:
-- real matrix function transform(real matrix X)
-- for (i=1; i<=rows(X); i++) { X[i,.] = X[i,.] :- mean(X[i,.]) }
-- mata mosave function_name(), replace
-- mata mlib create library_name, dir(path)
+syntax_patterns: []
 assumptions:
 - Function argument and return types, allowed dimensions, missing-value behavior, and error contract are specified.
 - Persistent compiled functions are versioned and rebuilt when their source or Stata/Mata compatibility changes.
@@ -33,21 +29,46 @@ workflows:
 - Write a small typed pure function, assert boundary cases interactively, then add state or Stata integration only when necessary.
 - Keep source under version control, rebuild libraries deterministically, and test in a fresh Mata session.
 validation_case: >-
-  Define a typed scalar function, exercise multiple inputs, and drop it so rerunning the smoke test is idempotent.
+  Center each row of a two-by-two matrix and verify every result and the original matrix.
 validation_mode: stata
 related_refs: [mata-introduction, advanced-programming]
 install_commands: []
-smoke_test: |-
-  clear all
-  mata:
-  real scalar codex_square(real scalar x)
-  {
-      return(x^2)
-  }
-  assert(codex_square(3) == 9)
-  assert(codex_square(-2) == 4)
-  mata drop codex_square()
-  end
+smoke_test: null
+examples:
+- id: core-mata-row-centering
+  language: stata
+  kind: runnable
+  min_version: 18
+  prerequisites: [A numeric Mata matrix `X` with at least one column and complete rows.]
+  code: |-
+    mata:
+    real matrix center_rows(real matrix data)
+    {
+        real scalar i
+        real matrix result
+        result = data
+        for (i = 1; i <= rows(data); i++) {
+            result[i,.] = data[i,.] :- mean(data[i,.]')
+        }
+        return(result)
+    }
+    centered = center_rows(X)
+    end
+  test_id: core-mata-row-centering
+  fixture: tests/stata/examples/core-mata-row-centering.yaml
+  expected_rc: 0
+- id: core-mata-save-function
+  language: stata
+  kind: fragment
+  min_version: 18
+  prerequisites: [A compiled Mata function and an intended output directory.]
+  code: mata mosave function_name(), replace
+- id: core-mata-create-library
+  language: stata
+  kind: fragment
+  min_version: 18
+  prerequisites: [A library name and a writable destination directory.]
+  code: mata mlib create library_name, dir(path)
 provenance:
   local_help_topics: [m2_declarations, m2_for, m2_return, m2_syntax]
   local_help_globs: []
@@ -61,5 +82,3 @@ provenance:
   upstream_only: false
   package_only: false
   reviewed: true
-pattern_kinds: [fragment, fragment, fragment, fragment]
-pattern_languages: [mata, mata, stata, stata]
